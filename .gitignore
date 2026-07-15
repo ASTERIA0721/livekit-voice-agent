@@ -1,0 +1,30 @@
+# Environment files with credentials
+.env
+.env.local
+.env.cloud
+*.env
+!.env.example
+
+# Python
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# LiveKit
+livekit.toml
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+chat.txt
+
+# OS
+.DS_Store
+Thumbs.db

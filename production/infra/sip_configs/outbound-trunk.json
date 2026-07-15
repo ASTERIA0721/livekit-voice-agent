@@ -1,0 +1,11 @@
+{
+  "trunk": {
+    "name": "Twilio Outbound Trunk",
+    "address": "your-project.pstn.twilio.com",
+    "numbers": [
+      "+1XXXXXXXXXX"
+    ],
+    "authUsername": "your-twilio-trunk-username",
+    "authPassword": "your-twilio-trunk-password"
+  }
+}

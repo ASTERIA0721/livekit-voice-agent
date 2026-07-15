@@ -1,0 +1,8 @@
+{
+  "name": "Inbound Dispatch Rule",
+  "rule": {
+    "dispatchRuleIndividual": {
+      "roomPrefix": "tracking-"
+    }
+  }
+}

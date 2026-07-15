@@ -1,0 +1,9 @@
+{
+  "trunk": {
+    "name": "Netelip Outbound Line",
+    "address": "sip-am.netelip.com",
+    "numbers": ["+57XXXXXXXXXX"],
+    "authUsername": "your-netelip-username",
+    "authPassword": "your-netelip-password"
+  }
+}

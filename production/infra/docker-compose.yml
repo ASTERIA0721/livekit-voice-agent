@@ -1,0 +1,75 @@
+# =============================================================================
+# Docker Compose — Producción VPS
+# Servicios: Redis + LiveKit Server + SIP + Voice Agent + Call API
+# Uso: docker compose up -d
+# =============================================================================
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  livekit-server:
+    image: livekit/livekit-server:latest
+    command: --config /etc/livekit.yaml
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882-7892:7882-7892/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  livekit-sip:
+    image: livekit/sip:latest
+    command: --config /etc/sip-config.yaml
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "10000-10100:10000-10100/udp"
+    volumes:
+      - ./sip-config.yaml:/etc/sip-config.yaml:ro
+    depends_on:
+      - redis
+      - livekit-server
+    restart: unless-stopped
+
+  voice-agent:
+    build:
+      context: ./voice-agent
+      dockerfile: Dockerfile
+    environment:
+      - LIVEKIT_URL=ws://livekit-server:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - VOICE_PIPELINE=${VOICE_PIPELINE:-pipeline}
+      - WEBHOOK_URL=${WEBHOOK_URL}
+    volumes:
+      - ./transcripts:/app/transcripts
+    depends_on:
+      - livekit-server
+    restart: unless-stopped
+
+  call-api:
+    build:
+      context: ./call-api
+      dockerfile: Dockerfile
+    ports:
+      - "8095:8095"
+    environment:
+      - LIVEKIT_URL=http://livekit-server:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - SIP_OUTBOUND_TRUNK_ID=${SIP_OUTBOUND_TRUNK_ID}
+    depends_on:
+      - livekit-server
+    restart: unless-stopped
+
+volumes:
+  redis-data:
